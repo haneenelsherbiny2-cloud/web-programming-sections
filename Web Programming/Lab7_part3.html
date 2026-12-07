@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Validation</title>
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f4f4;
+            margin: 50px;
+        }
+        .container{
+            max-width: 450px;
+            margin: auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        input{
+            width: 95%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border: 5px;
+        }
+        input:invalid{
+            border-color: red;
+        }
+        input:valid{
+            border-color: green;
+        }
+        button{
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background-color: #2563EB;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:disabled{
+            background-color: gray;
+            cursor: not-allowed;
+        }
+        .error{
+            color: red;
+            font-size: 14px;
+        }
+        .success{
+            color: green;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Create Username</h2>
+        <form id="signupForm">
+            <label for="Username">Username</label>
+            <input type="text" id="username" placeholder="Enter username" minlength="5" pattern="[A-Za-z0-9]+" required>
+            <div id="feedback"></div>
+            <button type="submit" id="submitBtn" disabled>Submit</button>
+        </form>
+    </div>
+    <script>
+        const username=document.getElementById("username");
+        const feedback=document.getElementById("feedback");
+        const submitBtn=document.getElementById("submitBtn");
+        const signupForm=document.getElementById("signupForm");
+        username.addEventListener("keyup",function(){
+            const value=username.value;
+            feedback.classList.remove("error","success");
+            if(value.length<5){
+                feedback.textContent="Username must be at least 5 characters";
+                feedback.classList.add("error");
+                submitBtn.disabled=true;
+            }
+            else if(!/^[A-Za-z0-9]+$/.test(value)){
+                feedback.textContent="Username can only contain letters and numbers.";
+                feedback.classList.add("error");
+                submitBtn.disabled=true;
+            }
+            else{
+                feedback.textContent="Username is valid!";
+                feedback.classList.add("success");
+                submitBtn.disabled=false;
+            }
+        });
+        signupForm.addEventListener("submit",function(event){
+            event.preventDefault();
+            alert("Username submitted successfully!")
+        });
+    </script>   
+</body>
+</html>

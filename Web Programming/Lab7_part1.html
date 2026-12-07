@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic To-Do List</title>
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+        }
+        .container{
+            max-width: 500px;
+            margin: auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        input{
+            padding: 10px;
+            width: 65%;
+        }
+        button{
+            padding: 10px;
+            cursor: pointer;
+            border:none ;
+            border-radius: 5px;
+        }
+        #addBtn{
+            background-color: #2563EB;
+            color: white;
+        }
+        ul{
+            padding: 0px;
+            list-style: none;
+        }
+        li{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-top: 10px;
+            background-color: #EEE;
+            border-radius: 5px;
+        }
+        .removeBtn{
+            background-color: #DC3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Dynamic To-Do List</h2>
+        <input type="text" id="taskInput" placeholder="Enter your task . .">
+        <button id="addBtn" >Add</button>
+        <ul id="taskList"></ul>
+    </div>
+    <script>
+        const taskInput=document.getElementById("taskInput");
+        const addBtn=document.getElementById("addBtn");
+        const taskList=document.getElementById("taskList");
+        addBtn.addEventListener("click",function(){
+            const taskValue=taskInput.value.trim();
+            if (taskValue===''){
+                alert("Please enter a task!");
+                return;
+            }
+            const newTask=document.createElement("li");
+            newTask.textContent=taskValue;
+            const removeBtn=document.createElement("button");
+            removeBtn.textContent="Remove";
+            removeBtn.classList.add("removeBtn");
+            removeBtn.addEventListener("click",function(){
+                newTask.remove();
+            });
+            newTask.appendChild(removeBtn);
+            taskList.appendChild(newTask);
+            taskInput.value='';
+        });
+    </script>
+</body>
+</html>

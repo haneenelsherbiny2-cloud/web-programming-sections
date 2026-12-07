@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Image Gallary</title>
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+            background-color: #f4f4f4;
+        }
+        .gallery{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        img{
+            width: 450px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        button{
+            padding: 12px 20px;
+            background-color: #2563Eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover{
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+    <h2>Interactive Image Gallery</h2>
+    <div class="gallery">
+        <button id="prevBtn">Previous</button>
+        <img id="mainImage" src="images/Lab7.3.jpg" alt="Gallery Image"/>
+        <button id="nextBtn" >Next</button>
+    </div>
+    <script>
+        const images=[
+            "images/Lab7.3.jpg",
+            "images/Lab7.1.jpg",
+            "images/Lab7.2.jpg",
+            "images/Lab7.4.jpg",
+            "images/Lab7.5.jpg"
+        ];
+        let currentIndex=0;
+        const mainImage=document.getElementById("mainImage");
+        const nextBtn=document.getElementById("nextBtn");
+        const prevBtn=document.getElementById("prevBtn");
+        nextBtn.addEventListener("click",function(){
+            currentIndex++;
+            currentIndex=currentIndex % images.length;
+            mainImage.src=images[currentIndex];
+        });
+        prevBtn.addEventListener("click",function(){
+            currentIndex--;
+            currentIndex=(currentIndex+images.length) % images.length;
+            mainImage.src=images[currentIndex]
+        });
+    </script>
+</body>
+</html>
