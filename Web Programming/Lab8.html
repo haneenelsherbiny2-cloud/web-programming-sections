@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quadratic Equation Roots Calculator</title>
+    <style>
+        input.invalid{
+            border: 2px solid red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Quadratic Equation Roots Calculator</h1>
+    <p>
+        This web page finds the roots of a polynomial equation of the following form: 
+    </p>
+    <p><var>ax<sup>2</sup>+bx+c=0</var></p>
+    <p>
+        a,b,and c must be integers between -99 and +99,and a must be non-zero.
+    </p>
+    <label for="a">a:</label>
+    <input type="number" id="a" min="-99" max="99" step="1">
+    <label for="b">b:</label>
+    <input type="number" id="b" min="-99" max="99" step="1">
+    <label for="c">c:</label>
+    <input type="number" id="c" min="-99" max="99" step="1">
+    <br>
+    <button type="button" onclick="calculateRoots()">Calculate roots</button>
+    <p id="result"></p>
+    <script>
+        const inputs=[
+            document.getElementById("a"),
+            document.getElementById("b"),
+            document.getElementById("c")
+        ];
+        inputs.forEach(function(input){
+            input.addEventListener("focus",function(){
+                checkBorder(input);
+            });
+            input.addEventListener("input",function(){
+                checkBorder(input);
+            });
+        });
+        function isValid(input){
+            const value=input.value.trim();
+            const number=Number(value);
+            if (value===""){
+                return false;
+            }
+            if(!Number.isInteger(number)){
+                return false;
+            }
+            if (number<-99 || number>99){
+                return false;
+            }
+            if(input.id ==="a" &&number===0){
+                return false;
+            }
+            return true;
+        }
+        function checkBorder(input){
+            const number=Number(input.value);
+            if (input.value.trim()===""){
+                input.classList.add("invalid");
+            }
+            else if (number===0){
+                input.classList.remove("invalid");
+            }
+            else if (!isValid(input)){
+                input.classList.add("invalid");
+            }
+            else{
+                input.classList.remove("invalid");
+            }
+        }
+        function calculateRoots(){
+            const result=document.getElementById("result");
+            result.textContent="";
+            let errors=[];
+            inputs.forEach(function(input){
+                if(!isValid(input)){
+                    input.classList.add("invalid");
+                    if (input.id==="a"){
+                        errors.push("Invalid entry for a. Must be a non-zero integer between -99 and +99.");
+                    }
+                    else{
+                        errors.push("Invalid entry for"+input.id+".Must be an integer between -99 and +99.");
+                    }
+                }
+                else{
+                    input.classList.remove("invalid");
+                }
+            });
+            if (errors.length>0){
+                alert(errors.join("\n"));
+                return;
+            }
+            const a = Number(inputs[0].value);
+            const b = Number(inputs[1].value);
+            const c = Number(inputs[2].value);
+            const delta=b*b-4*a*c;
+            if (delta<0){
+                result.textContent="Solution:x's roots are imaginary.";
+            }
+            else if(delta===0){
+                const x=-b/(2*a)
+                result.textContent="Solution:x="+x.toFixed(3);
+            }
+            else{
+                const x1=(-b+Math.sqrt(delta))/(2*a);
+                const x2=(-b-Math.sqrt(delta))/(2*a);
+                result.textContent="Solution:x="+x1.toFixed(3)+",x="+x2.toFixed(3);
+            }
+        }
+    </script>
+</body>
+</html>
