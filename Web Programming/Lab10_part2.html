@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problem 2: Draggable Element</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: #f4f4f9;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            user-select: none; 
+        }
+        p {
+            padding: 15px;
+            color: #333;
+        }
+        #draggable {
+            width: 60px;
+            height: 60px;
+            background-color: #2f855a;
+            border-radius: 6px;
+            cursor: grab;
+            touch-action: none; 
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: translate(50px, 80px);
+        }
+        #draggable:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body>
+    <p>Click and drag (or touch and drag) the green square anywhere on the page.</p>
+    <div id="draggable"></div>
+
+    <script>
+        const box = document.getElementById('draggable');
+        let isDragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+        function getClientCoords(event) {
+            if (event.touches && event.touches.length > 0) {
+                return {
+                    x: event.touches[0].clientX,
+                    y: event.touches[0].clientY
+                };
+            }
+            return {
+                x: event.clientX,
+                y: event.clientY
+            };
+        }
+
+        function startDrag(event) {
+            isDragging = true;
+            const coords = getClientCoords(event);
+            const rect = box.getBoundingClientRect();
+            offsetX = coords.x - rect.left;
+            offsetY = coords.y - rect.top;
+        }
+
+        function drag(event) {
+            if (!isDragging) return;
+            const coords = getClientCoords(event);
+            const newX = coords.x - offsetX;
+            const newY = coords.y - offsetY;
+            box.style.transform = `translate(${newX}px, ${newY}px)`;
+        }
+        function endDrag() {
+            isDragging = false;
+        }
+
+        box.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', endDrag);
+
+        box.addEventListener('touchstart', startDrag);
+        document.addEventListener('touchmove', drag);
+        document.addEventListener('touchend', endDrag);
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    #score { font-size: 22px; margin-bottom: 10px; }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 90px);
+      gap: 10px;
+    }
+    .hole {
+      width: 90px;
+      height: 90px;
+      background: #2b4c7e;
+      border-radius: 50%;
+      opacity: 0.4;
+      cursor: pointer;
+    }
+    .show { animation: popUp 0.3s forwards; }
+    .hit  { animation: whacked 0.25s forwards; }
+
+    @keyframes popUp {
+      from { opacity: 0.4; transform: scale(0.6); }
+      to   { opacity: 1;   transform: scale(1.05); background: #e67e22; }
+    }
+    @keyframes whacked {
+      from { transform: scale(1.05); }
+      to   { transform: scale(0); opacity: 0.2; }
+    }
+  </style>
+</head>
+<body>
+  <div id="score">Score: 0</div>
+  <div id="board"></div>
+
+  <script>
+    let score = 0;
+    const scoreEl = document.getElementById("score");
+    const board = document.getElementById("board");
+
+    class Mole {
+      constructor(boardEl) {
+        this.el = document.createElement("div");
+        this.el.className = "hole";
+        boardEl.appendChild(this.el);
+
+        this.el.addEventListener("click", () => {
+          if (!this.el.classList.contains("show")) return;
+          this.el.classList.remove("show");
+          this.el.classList.add("hit");
+          score++;
+          scoreEl.textContent = "Score: " + score;
+        });
+      }
+
+      showAndHide() {
+        this.el.classList.remove("hit");
+        this.el.classList.add("show");
+
+        setTimeout(() => {
+          this.el.classList.remove("show");
+        }, 700);
+      }
+    }
+
+    const moles = [];
+    for (let i = 0; i < 9; i++) {
+      moles.push(new Mole(board));
+    }
+
+    setInterval(() => {
+      const randomMole = moles[Math.floor(Math.random() * moles.length)];
+      randomMole.showAndHide();
+    }, 900);
+  </script>
+</body>
+</html>

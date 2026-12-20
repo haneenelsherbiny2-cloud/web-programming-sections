@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App (Open-Meteo + Closure Cache)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            width: 220px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        #loading {
+            margin-top: 15px;
+            color: #555;
+            font-weight: bold;
+            display: none;
+        }
+        #weather-results {
+            margin-top: 25px;
+            font-size: 18px;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Weather App</h2>
+    <input type="text" id="city-input" placeholder="Enter city name...">
+    <button id="search-btn">Search</button>
+
+    <div id="loading">Loading...</div>
+    <div id="weather-results"></div>
+
+    <script>
+        function mapWeatherCode(code) {
+            if (code === 0) return { label: "Clear", icon: "☀️" };
+            if ([1, 2, 3].includes(code)) return { label: "Clouds", icon: "☁️" };
+            if ([45, 48].includes(code)) return { label: "Fog", icon: "🌫️" };
+            if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { label: "Rain", icon: "🌧️" };
+            if ([71, 73, 75, 85, 86].includes(code)) return { label: "Snow", icon: "❄️" };
+            if ([95, 96, 99].includes(code)) return { label: "Thunderstorm", icon: "⛈️" };
+            return { label: "Unknown", icon: "🌡️" };
+        }
+
+        function createWeatherCache() {
+            const cache = {};
+
+            return async function(city) {
+                const key = city.toLowerCase().trim();
+
+                if (cache[key]) {
+                    console.log(`Returning cached data for: ${key}`);
+                    return cache[key];
+                }
+
+                console.log(`Fetching fresh data for: ${key}`);
+
+                const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(key)}&count=1`;
+                const geoRes = await fetch(geoUrl);
+                if (!geoRes.ok) throw new Error("Failed to reach geocoding service.");
+
+                const geoData = await geoRes.json();
+                if (!geoData.results || geoData.results.length === 0) {
+                    throw new Error("City not found.");
+                }
+
+                const place = geoData.results[0];
+
+                const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current_weather=true`;
+                const weatherRes = await fetch(weatherUrl);
+                if (!weatherRes.ok) throw new Error("Failed to fetch weather data.");
+
+                const weatherData = await weatherRes.json();
+                const current = weatherData.current_weather;
+                const mapped = mapWeatherCode(current.weathercode);
+
+                const result = {
+                    cityName: place.name,
+                    country: place.country || "",
+                    tempC: current.temperature,
+                    condition: mapped.label,
+                    icon: mapped.icon
+                };
+
+                cache[key] = result;
+                return result;
+            };
+        }
+
+        const getWeather = createWeatherCache();
+
+        const cityInput = document.getElementById("city-input");
+        const searchBtn = document.getElementById("search-btn");
+        const loadingDiv = document.getElementById("loading");
+        const resultsDiv = document.getElementById("weather-results");
+
+        searchBtn.addEventListener("click", async () => {
+            const city = cityInput.value.trim();
+            if (!city) {
+                resultsDiv.innerHTML = '<p class="error">Please enter a city name.</p>';
+                return;
+            }
+
+            resultsDiv.innerHTML = "";
+            loadingDiv.style.display = "block";
+
+            try {
+                const data = await getWeather(city);
+                resultsDiv.innerHTML = `
+                    <h3>${data.cityName}${data.country ? ", " + data.country : ""}</h3>
+                    <div style="font-size: 48px;">${data.icon}</div>
+                    <p><strong>Temperature:</strong> ${data.tempC} °C</p>
+                    <p><strong>Condition:</strong> ${data.condition}</p>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+             finally
+             {
+                loadingDiv.style.display = "none";
+            }
+        })

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Random User Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        #user-profile {
+            margin-top: 25px;
+        }
+        #user-profile img {
+            border-radius: 50%;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <h2>2. Random User Profile</h2>
+    <button id="fetch-btn">Get Random User</button>
+    <div id="user-profile"></div>
+
+    <script>
+        const fetchBtn = document.getElementById('fetch-btn');
+        const userProfile = document.getElementById('user-profile');
+
+        fetchBtn.addEventListener('click', () => {
+            fetch('https://randomuser.me/api/')
+                .then(response => {
+                    return response.json();
+                })
+                .then(data => {
+                    const user = data.results[0];
+                    const fullName = `${user.name.first} ${user.name.last}`;
+                    const email = user.email;
+                    const pictureUrl = user.picture.large;
+                    userProfile.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = pictureUrl;
+                    img.alt = fullName;
+
+                    const nameHeading = document.createElement('h2');
+                    nameHeading.textContent = fullName;
+
+                    const emailParagraph = document.createElement('p');
+                    emailParagraph.textContent = email;
+                    userProfile.appendChild(img);
+                    userProfile.appendChild(nameHeading);
+                    userProfile.appendChild(emailParagraph);
+                })
+                .catch(error => {
+                    console.error('Error fetching user:', error);
+                    userProfile.textContent = 'Failed to load user data. Please try again.';
+                });
+        });
+    </script>
+
+</body>
+</html>

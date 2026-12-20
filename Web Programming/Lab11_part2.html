@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+  <input id="taskInput" placeholder="Enter task">
+  <button id="addBtn">Add</button>
+  <ul id="list"></ul>
+
+  <script>
+    class TodoItem {
+      constructor(text) {
+        this.text = text;
+      }
+      createHtmlElement() {
+        const li = document.createElement("li");
+        li.textContent = this.text;
+        li.classList.add("fade-in");
+        return li;
+      }
+    }
+
+    const input = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const list = document.getElementById("list");
+
+    addBtn.addEventListener("click", () => {
+      if (!input.value.trim()) return;
+      const item = new TodoItem(input.value);
+      list.appendChild(item.createHtmlElement());
+      input.value = "";
+    });
+  </script>
+</body>
+</html>

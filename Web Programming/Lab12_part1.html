@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quote Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        #quote-display {
+            margin-top: 20px;
+            font-size: 20px;
+            font-style: italic;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>1. Quote Generator</h2>
+    <p>Click the button to get a random quote. The same quote will not appear twice in a row.</p>
+    <button id="generate-btn">Generate Quote</button>
+    <div id="quote-display"></div>
+
+    <script>
+        const quotes = [
+            "Your time is limited, so don't waste it living someone else's life.",
+            "The only way to do great work is to love what you do.",
+            "Success is not final, failure is not fatal: It is the courage to continue that counts.",
+            "In the middle of every difficulty lies opportunity.",
+            "Believe you can and you're halfway there."
+        ];
+
+        function createQuoteGenerator() {
+            let lastIndex = -1; 
+
+            return function() {
+                let randomIndex = Math.floor(Math.random() * quotes.length);
+                while (randomIndex === lastIndex) {
+                    randomIndex = Math.floor(Math.random() * quotes.length);
+                }
+
+                lastIndex = randomIndex;
+                return quotes[randomIndex];
+            };
+        }
+
+        const getNewQuote = createQuoteGenerator();
+        const generateBtn = document.getElementById('generate-btn');
+        const quoteDisplay = document.getElementById('quote-display');
+
+        generateBtn.addEventListener('click', () => {
+            quoteDisplay.textContent = getNewQuote();
+        });
+    </script>
+
+</body>
+</html>
